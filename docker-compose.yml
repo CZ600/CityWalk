@@ -1,0 +1,75 @@
+name: citywalk
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: citywalk-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: citywalk123
+      MYSQL_DATABASE: citywalk
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pcitywalk123"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: citywalk-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # apache/kafka 官方镜像默认即为单机 KRaft,advertised listener 为 localhost:9092
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: citywalk-kafka
+    ports:
+      - "9092:9092"
+
+  # Python / AgentScope 智能助手(docs/adr/0009)
+  agent-service:
+    build: ./agent-service
+    container_name: citywalk-agent
+    ports:
+      - "8000:8000"
+    environment:
+      CITYWALK_API_BASE: http://host.docker.internal:8080
+      INTERNAL_TOKEN: dev-internal-token
+      MODEL_API_BASE: ${MODEL_API_BASE:-https://dashscope.aliyuncs.com/compatible-mode/v1}
+      MODEL_API_KEY: ${MODEL_API_KEY:-EMPTY}
+      MODEL_NAME: ${MODEL_NAME:-qwen-plus}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # ES 为 W4(内容检索同步)才需要,默认不启动:
+  #   docker compose --profile full up -d
+  elasticsearch:
+    image: elasticsearch:8.15.1
+    container_name: citywalk-es
+    profiles: ["full"]
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+
+volumes:
+  mysql-data:
+  redis-data:
+  es-data:

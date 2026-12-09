@@ -1,0 +1,9 @@
+{"id": "route-itinerary-1", "message": "帮我规划上海一日行的咖啡路线", "expect_route": "itinerary"}
+{"id": "route-itinerary-2", "message": "半天时间怎么安排武康路附近", "expect_route": "itinerary"}
+{"id": "route-itinerary-3", "message": "周末两天带娃的行程规划", "expect_route": "itinerary"}
+{"id": "route-find-1", "message": "附近有什么好吃的餐厅", "expect_route": "find_poi"}
+{"id": "route-find-2", "message": "推荐一个安静的咖啡馆", "expect_route": "find_poi"}
+{"id": "route-find-3", "message": "哪里能买到打折券", "expect_route": "find_poi"}
+{"id": "query-find-coffee", "message": "推荐一个安静的咖啡馆", "expect_route": "find_poi", "expect_query_category": "咖啡"}
+{"id": "query-find-radius", "message": "5公里内的公园", "expect_route": "find_poi", "expect_query_radius_km": 5.0}
+{"id": "agent-itinerary-facts", "message": "规划一条安福路周边的咖啡行程,预算200", "expect_route": "itinerary", "live_only": true, "assert_answer_mentions": ["咖啡"]}

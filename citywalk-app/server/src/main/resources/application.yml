@@ -1,0 +1,84 @@
+# 所有中间件地址都用环境变量占位,默认 localhost(docker-compose 场景)。
+# 接入外部服务器时只改环境变量,不改代码/配置——见 docs/infra.md 与 .env.example。
+spring:
+  application:
+    name: citywalk-server
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:citywalk}?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:citywalk123}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 500ms
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+    consumer:
+      group-id: citywalk
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+server:
+  port: 8080
+
+citywalk:
+  # 内部工具接口令牌(/internal/**),与 agent-service 的 INTERNAL_TOKEN 保持一致
+  internal-token: ${INTERNAL_TOKEN:dev-internal-token}
+  auth:
+    jwt-secret: ${JWT_SECRET:citywalk-dev-jwt-secret-please-change-in-prod-32bytes}
+    expire-seconds: ${JWT_EXPIRE_SECONDS:86400}
+  ai:
+    base-url: ${AGENT_BASE_URL:http://localhost:8000}
+    token: ${INTERNAL_TOKEN:dev-internal-token}
+    timeout-ms: 20000
+  coupon:
+    # 领券实现:redis = v2(Lua 预扣 + Kafka 异步落库);db = v1(压测基线)
+    mode: ${COUPON_MODE:redis}
+    topic: coupon-claimed
+    kafka-enabled: ${COUPON_KAFKA_ENABLED:true}
+    reconcile-enabled: true
+    producer-timeout-ms: 3000
+    reconcile-interval-ms: 300000
+  poi:
+    # W3 三件套:布隆防穿透 / 单飞防击穿 / TTL 抖动防雪崩(对比压测可关)
+    bloom-enabled: true
+    cache-enabled: ${POI_CACHE_ENABLED:true}
+    detail-ttl-seconds: 300
+    ttl-jitter-seconds: 60
+    lock-wait-ms: 500
+    bloom-rebuild-interval-ms: 600000
+  feed:
+    cache-enabled: ${FEED_CACHE_ENABLED:true}
+    ttl-seconds: 30
+    ttl-jitter-seconds: 10
+    lock-wait-ms: 300
+  content:
+    topic: content-events
+    kafka-enabled: true
+  # profile=full 时启用 ES(docker-compose --profile full);默认 DB LIKE 兜底
+  es:
+    base-url: ${ES_BASE_URL:http://localhost:9200}
+
+logging:
+  level:
+    com.citywalk: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36} - %msg%n"

@@ -1,0 +1,24 @@
+[project]
+name = "agent-service"
+version = "0.1.0"
+description = "CityWalk 智能助手:FastAPI + AgentScope(ADR-0009)"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "agentscope>=1.0,<2",
+    "httpx>=0.27",
+    "pydantic>=2.7",
+    # agentscope 1.0.x 依赖 mcp;新版 mcp 重命名了 streamablehttp_client 会炸 1.x,锁定验证过的组合
+    "mcp>=1.13,<1.17",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["app", "app.core", "app.agents", "app.tools"]
