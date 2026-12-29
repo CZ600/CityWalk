@@ -66,12 +66,6 @@ curl -X POST http://localhost:8080/v1/coupons/claim -H 'Content-Type: applicatio
 ```
 
 AgentScope 配置(docker-compose 环境变量):`MODEL_API_BASE`(默认 DashScope 兼容端点)、`MODEL_API_KEY`、`MODEL_NAME`(默认 qwen-plus)。
-## 设计文档
-
-完整设计(产品→架构→服务→数据→AI→部署→工程→路线)在 [docs/](./docs/)。常用:
-[docs/infra.md](./docs/infra.md)(基础设施接入:本机 compose / 外部服务器)、
-[docs/interview-qa.md](./docs/interview-qa.md)(面试问答手册,21 题带证据位置)。
-ADR 目录含 9 份决策记录:
 
 ## 仓库结构
 
